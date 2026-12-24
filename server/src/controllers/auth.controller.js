@@ -45,16 +45,15 @@ export async function registerController(req, res) {
       user,
       token,
     });
-
   } catch (error) {
-
     console.error("Register Error:", error.message);
 
     res.status(500).json({
       success: false,
       message: "Server Error",
+      token,
+      user,
     });
-
   }
 }
 
@@ -91,27 +90,28 @@ export async function loginController(req, res) {
     res.cookie("token", token);
 
     res.status(200).json({
+      token,
+      user,
       success: true,
       message: "User Login Successfully",
     });
-
   } catch (error) {
-
     console.error("Login Error: ", error.message);
-    
+
     res.status(500).json({
       success: false,
       message: "Server Error",
     });
-
   }
 }
 
 export async function getUser(req, res) {
   try {
-    const user = await userModel.findOne({
-      _id: req.user.id,
-    });
+    const user = await userModel
+      .findOne({
+        _id: req.user.id,
+      })
+      .select("-password");
 
     if (!user) {
       return res.status(404).json({
